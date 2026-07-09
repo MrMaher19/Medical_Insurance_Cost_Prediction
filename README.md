@@ -20,87 +20,204 @@ This project uses **Linear Regression** to predict insurance costs for individua
 
 ## 🔍 Key Insights
 
-### 1. **Age & Charges Relationship**
+### 1. **Age & Charges Relationship** 📈
 - Insurance charges **increase with age** for both smokers and non-smokers
 - Smokers have significantly **higher charges** at all ages
 
-### 2. **Smoking Impact**
-- Smokers pay substantially more for insurance
-- Clear separation between smoker and non-smoker charges
+```
+Charges ($)
+    │     
+63k │     ╱╱╱╱╱╱  (Smokers - steep rise)
+    │    ╱
+35k │   ╱
+    │  ╱
+13k │ ╱╱╱╱╱╱ (Non-smokers - gradual rise)
+    │╱
+  1k └──────────────────────────
+    18  30  45  60  (Age)
+```
 
-### 3. **BMI & Charges Correlation**
-- Higher BMI correlates with higher insurance charges
-- Smoking status further amplifies this effect
+### 2. **Smoking Impact** ⚠️
+- **Smokers pay 3-4x more** than non-smokers
+- Strongest predictor of insurance charges
+- Clear separation in charge distributions
 
-### 4. **Regional Distribution**
-- Southeast region: 364 records
-- Southwest region: 325 records
-- Northwest region: 325 records
-- Northeast region: 324 records
+```
+Cost Comparison:
+┌─────────────────────────────┐
+│ Non-Smoker:  $8,800 avg     │  
+│ Smoker:    $32,000 avg      │  (3.6x higher!)
+└─────────────────────────────┘
+```
 
-### 5. **Charge Distribution**
-- Most people have charges between $1,000-$15,000
-- Wide range of outliers at higher charge values
-- Bimodal distribution influenced by smoking status
+### 3. **BMI & Charges Correlation** 💪
+- Higher BMI = Higher charges
+- Effect is stronger for smokers
+- Moderate positive correlation
+
+```
+Charges vs BMI:
+63k │                    ● ● ●  (Smokers)
+    │                 ●●●●●●●●
+    │
+35k │              ●●
+    │           ●●
+    │        ●●
+13k │    ●●●●●●●●●●
+    │  ●●●●●●
+ 1k │ ●●
+    └────────────────────────
+      16   30   45   53 (BMI)
+```
+
+### 4. **Regional Distribution** 🌍
+```
+Region Breakdown (fairly balanced):
+
+Southeast: ████████████████ 364 (27%)
+Southwest: ███████████████  325 (24%)
+Northwest: ███████████████  325 (24%)
+Northeast: ███████████████  324 (24%)
+```
+
+### 5. **Charge Distribution** 📊
+```
+Distribution Chart:
+Frequency
+   │    ╱╲
+   │   ╱  ╲    ╱╲
+   │  ╱    ╲  ╱  ╲
+   │ ╱      ╲╱    ╲
+   ├─────────────────────────
+   $1k    $13k   $63k (Charges)
+   
+Stats:
+   Mean:    $13,270
+   Median:  $9,382
+   Range:   $1,122 - $63,770
+   
+   ↓ Bimodal Pattern ↓
+   Left peak:  Non-smokers
+   Right peak: Smokers
+```
 
 ## 🛠️ Data Processing
 
 ### Steps Applied:
-1. ✅ **Data Cleaning**: No missing values, 1 duplicate removed
-2. 🔄 **One-Hot Encoding**: Converted categorical features (sex, smoker, region)
-3. 📏 **Feature Scaling**: Standardized numerical features for model optimization
+1. ✅ **Data Cleaning**: 
+   - No missing values found
+   - 1 duplicate row removed
+   - Final dataset: 1,338 records
+
+2. 🔄 **One-Hot Encoding**: 
+   - Converted categorical features to binary columns
+   - sex: male/female
+   - smoker: yes/no
+   - region: 4 regions
+
+3. 📏 **Feature Scaling**: 
+   - Standardized numerical features
+   - Better model performance
 
 ### Encoded Features:
-- `sex_female`, `sex_male`
-- `smoker_no`, `smoker_yes`
-- `region_northeast`, `region_northwest`, `region_southeast`, `region_southwest`
+```
+sex_female, sex_male
+smoker_no, smoker_yes
+region_northeast, region_northwest, region_southeast, region_southwest
+```
 
 ## 🤖 Model
 
 **Algorithm**: Linear Regression
 
-**Features Used**: 11 (after encoding)
-- 3 numerical features (age, BMI, children)
-- 8 encoded categorical features
+**Input Features**: 11 (after encoding)
+```
+Numerical:  age, BMI, children
+Categorical: sex, smoker, region (encoded to 8 binary features)
+```
 
-## 📈 Visualizations Included
+**Target**: charges (insurance cost in USD)
 
-- **Line Plot**: Age vs Charges by smoking status
-- **Histogram**: Distribution of insurance charges
-- **Scatter Plot**: BMI vs Charges correlation
-- **Violin Plot**: Charges density by region and sex
-- **Pair Plot**: Multi-dimensional feature relationships
+**Performance Metrics**:
+- Mean Absolute Error (MAE)
+- Mean Squared Error (MSE)  
+- R² Score
 
-## 🚀 How to Use
+## 📊 Dataset Statistics
 
-1. Load the insurance dataset from Kaggle
-2. Run preprocessing (One-Hot Encoding & Scaling)
-3. Split data into train/test sets
-4. Train Linear Regression model
-5. Evaluate with MAE, MSE, and R² score
+| Metric | Value |
+|--------|-------|
+| Total Records | 1,338 |
+| Missing Values | 0 |
+| Duplicates Found | 1 |
+| Average Age | 39.2 years |
+| Average BMI | 30.7 |
+| Average Charges | **$13,270** |
+| Min Charges | $1,122 |
+| Max Charges | $63,770 |
+
+## 📈 Visualizations in Notebook
+
+1. **Line Plot**: Age vs Charges by smoking status
+   - Shows trend for both smokers and non-smokers
+   
+2. **Histogram**: Distribution of insurance charges
+   - Reveals bimodal pattern
+   
+3. **Scatter Plot**: BMI vs Charges correlation
+   - Shows relationship with smoking status overlay
+   
+4. **Violin Plot**: Charges density by region and sex
+   - Distribution patterns across regions
+   
+5. **Pair Plot**: Multi-dimensional feature relationships
+   - All features interaction visualization
+
+## 🚀 Quick Start
+
+```python
+# 1. Load data
+import kagglehub
+df = kagglehub.dataset_load(...)
+
+# 2. Preprocess
+encoder = OneHotEncoder()
+scaler = StandardScaler()
+
+# 3. Train model
+from sklearn.linear_model import LinearRegression
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# 4. Evaluate
+predictions = model.predict(X_test)
+```
 
 ## 📦 Libraries Used
 
 ```python
 pandas, numpy              # Data manipulation
-scikit-learn              # ML & preprocessing
-matplotlib, seaborn       # Visualization
-kagglehub                 # Dataset loading
+scikit-learn              # ML models & preprocessing
+matplotlib, seaborn       # Data visualization
+kagglehub                 # Dataset access
 ```
 
-## 📁 Files
+## 📁 Project Files
 
-- `Medical_Insurance_Cost_Prediction.ipynb` - Complete analysis notebook
+- `Medical_Insurance_Cost_Prediction.ipynb` - Complete analysis & model code
 
-## 💡 Key Findings
+## 💡 Key Takeaways
 
-> **Smokers are charged 3-4x more** than non-smokers regardless of other factors
-
-> **Age is the second strongest predictor** of insurance costs
-
-> **BMI has a moderate positive correlation** with insurance charges
+| Finding | Impact |
+|---------|--------|
+| 🚨 Smoking status | **STRONGEST factor** (3-4x cost increase) |
+| 📈 Age | **STRONG predictor** (costs rise steadily) |
+| 💪 BMI | **MODERATE factor** (positive correlation) |
+| 🌍 Region | **WEAK factor** (minimal variation) |
+| 👥 Family size | **WEAK factor** (minimal impact) |
 
 ---
 
-**Dataset Source**: [Kaggle - Insurance Dataset](https://www.kaggle.com/datasets/mirichoi0218/insurance)
+**Dataset Source**: [Kaggle Insurance Dataset](https://www.kaggle.com/datasets/mirichoi0218/insurance)
 
+**Project Type**: Linear Regression | Predictive Modeling | Healthcare Analytics
